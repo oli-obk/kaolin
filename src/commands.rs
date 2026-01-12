@@ -6,9 +6,11 @@ use alloc::{collections::VecDeque, string::String};
 
 use crate::{elements::flexbox::FlexBox, style::border};
 
+pub enum Nothing {}
+
 /// A single rendering command.
 #[derive(Debug, Clone)]
-pub enum RenderCommand<Color, CustomData = !>
+pub enum RenderCommand<Color, CustomData = Nothing>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
 {
