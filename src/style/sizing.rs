@@ -221,15 +221,15 @@ impl From<Sizing> for SizingDimensions {
 macro_rules! fit {
     ($min:expr, $max:expr) => {
         $crate::style::sizing::Sizing::Fit {
-            min: Some(typed_floats::tf64::PositiveFinite::new($min).unwrap()),
-            max: Some(typed_floats::tf64::Positive::new($max).unwrap()),
+            min: Some($crate::typed_floats::tf64::PositiveFinite::new($min).unwrap()),
+            max: Some($crate::typed_floats::tf64::Positive::new($max).unwrap()),
         }
     };
 
     ($max:expr) => {
         $crate::style::sizing::Sizing::Fit {
             min: None,
-            max: Some(typed_floats::tf64::Positive::new($max).unwrap()),
+            max: Some($crate::typed_floats::tf64::Positive::new($max).unwrap()),
         }
     };
 
@@ -248,7 +248,7 @@ macro_rules! fit {
 macro_rules! fixed {
     ($size:expr) => {
         $crate::style::sizing::Sizing::Fixed(
-            typed_floats::tf64::PositiveFinite::new($size).unwrap(),
+            $crate::typed_floats::tf64::PositiveFinite::new($size).unwrap(),
         )
     };
 }
@@ -264,15 +264,15 @@ macro_rules! fixed {
 macro_rules! grow {
     ($factor:expr, $min:expr, $max:expr) => {
         $crate::style::sizing::Sizing::Grow {
-            factor: Some(typed_floats::tf64::PositiveFinite::new($factor).unwrap()),
-            min: Some(typed_floats::tf64::PositiveFinite::new($min).unwrap()),
-            max: Some(typed_floats::tf64::Positive::new($max).unwrap()),
+            factor: Some($crate::typed_floats::tf64::PositiveFinite::new($factor).unwrap()),
+            min: Some($crate::typed_floats::tf64::PositiveFinite::new($min).unwrap()),
+            max: Some($crate::typed_floats::tf64::Positive::new($max).unwrap()),
         }
     };
 
     ($factor:expr) => {
         $crate::style::sizing::Sizing::Grow {
-            factor: Some(typed_floats::tf64::PositiveFinite::new($factor).unwrap()),
+            factor: Some($crate::typed_floats::tf64::PositiveFinite::new($factor).unwrap()),
             min: None,
             max: None,
         }
