@@ -17,7 +17,7 @@ use crate::style::sizing::SizingDimensions;
 /// For elements that can contain other elements, also implement the [`KaolinContainerElement`] trait.
 pub trait KaolinElement<'frame, Color, CustomData = Nothing>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// This function gets called to initialize a [`KaolinNode`] with the element's sizing information.
     /// See [`SizingDimensions`] for more details.
@@ -114,7 +114,7 @@ where
 pub trait KaolinContainerElement<'frame, Color, CustomData>:
     KaolinElement<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// Adds a child node to the container.
     #[allow(private_interfaces)]

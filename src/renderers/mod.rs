@@ -9,7 +9,7 @@ use crate::kaolin::scope::KaolinScope;
 /// This trait defines the interface that all renderers must implement.
 pub trait KaolinRenderer<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// Draw the layout defined in the provided closure onto the target.
     /// The closure receives a `KaolinScope` which can be used to define the layout

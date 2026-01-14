@@ -23,7 +23,7 @@ impl<C: PixelColor + Default> KaolinColor for C {}
 /// It also requires at least one font to be provided for text rendering, for now using [`u8g2_fonts`].
 pub struct EmbeddedRenderer<Color>
 where
-    Color: PixelColor + Default + KaolinColor + 'static,
+    Color: PixelColor + KaolinColor + 'static,
 {
     fonts: &'static [FontRenderer],
     kaolin: Kaolin<Color>,
@@ -31,7 +31,7 @@ where
 
 impl<Color> EmbeddedRenderer<Color>
 where
-    Color: PixelColor + Default + KaolinColor + 'static,
+    Color: PixelColor + KaolinColor + 'static,
 {
     pub fn new(fonts: &'static [FontRenderer], bounding_box: Rectangle) -> Self {
         let kaolin = Kaolin::new(
@@ -79,7 +79,7 @@ where
 pub struct EmbeddedRendererFrame<'frame, D, C>
 where
     D: DrawTarget<Color = C>,
-    C: PixelColor + Default + KaolinColor + 'static,
+    C: PixelColor + KaolinColor + 'static,
 {
     renderer: &'frame EmbeddedRenderer<C>,
     target: Option<&'frame mut D>,
@@ -89,7 +89,7 @@ impl<'frame, D, C, I> KaolinRenderer<'frame, C, Image<'frame, I>>
     for EmbeddedRendererFrame<'frame, D, C>
 where
     D: DrawTarget<Color = C>,
-    C: PixelColor + Default + KaolinColor + 'static,
+    C: PixelColor + KaolinColor + 'static,
     I: ImageDrawable<Color = C> + Clone + Send + Sync + PartialEq,
 {
     fn draw(

@@ -13,7 +13,7 @@ pub enum Nothing {}
 #[derive(Debug, Clone)]
 pub enum RenderCommand<Color, CustomData = Nothing>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// Draws a rectangle on the screen.
     DrawRectangle {
@@ -75,7 +75,7 @@ where
 
 impl<Color, CustomData> PartialEq for RenderCommand<Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
@@ -142,14 +142,14 @@ where
 #[derive(Debug, Clone, PartialEq)]
 pub struct RenderCommands<Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     commands: VecDeque<RenderCommand<Color, CustomData>>,
 }
 
 impl<Color, CustomData> RenderCommands<Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// Creates a new set of render commands from a root layout.
     pub(crate) fn new(root: FlexBox<Color, CustomData>) -> Self {
@@ -170,7 +170,7 @@ where
 
 impl<Color, CustomData> Iterator for RenderCommands<Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     type Item = RenderCommand<Color, CustomData>;
 

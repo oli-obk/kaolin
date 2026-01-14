@@ -19,7 +19,7 @@ use crate::{
 /// See [`KaolinScope::with_element`] for more details.
 impl<'frame, Color, I> KaolinElement<'frame, Color, Image<'frame, I>> for Image<'frame, I>
 where
-    Color: PixelColor + Default + KaolinColor + From<<Color as PixelColor>::Raw> + 'static,
+    Color: PixelColor + KaolinColor + From<<Color as PixelColor>::Raw> + 'static,
     I: ImageDrawable<Color = Color> + Clone + 'frame,
 {
     fn get_sizing_dimensions(

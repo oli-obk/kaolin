@@ -16,7 +16,7 @@ use crate::{
 
 pub(crate) struct FlexBox<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     style: FlexStyle<Color>,
     pub(crate) children: KaolinNodes<'frame, Color, CustomData>,
@@ -25,7 +25,7 @@ where
 
 impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     pub fn new(style: FlexStyle<Color>) -> Self {
         FlexBox {
@@ -273,7 +273,7 @@ where
 impl<'frame, Color, CustomData> KaolinElement<'frame, Color, CustomData>
     for FlexBox<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     fn inherit_color(&mut self, inherited_color: Color) {
         self.inherited_color = Some(self.style.color.unwrap_or(inherited_color));
@@ -334,7 +334,7 @@ where
 impl<'frame, Color, CustomData> KaolinContainerElement<'frame, Color, CustomData>
     for FlexBox<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     fn add_child(&mut self, child: KaolinNode<'frame, Color, CustomData>) {
         self.children.push(child);

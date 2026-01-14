@@ -21,7 +21,7 @@ use crate::{
 /// A node in the layout tree
 pub(crate) struct KaolinNode<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     #[allow(dead_code)]
     id: String,
@@ -38,7 +38,7 @@ where
 
 impl<'frame, Color, CustomData> KaolinNode<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     pub(crate) fn new(
         element: impl KaolinElement<'frame, Color, CustomData> + 'frame,
@@ -144,14 +144,14 @@ where
 /// A collection of sibling nodes in the layout tree, with methods to manipulate them as a group.
 pub(crate) struct KaolinNodes<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     pub(crate) nodes: Vec<KaolinNode<'frame, Color, CustomData>>,
 }
 
 impl<'frame, Color, CustomData> KaolinNodes<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     fn new() -> Self {
         KaolinNodes { nodes: Vec::new() }

@@ -38,7 +38,7 @@ pub(crate) type MeasureTextFnRef<Color> = Weak<MeasureTextFnStatic<Color>>;
 
 pub struct Kaolin<Color>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     width: f64,
     height: f64,
@@ -47,7 +47,7 @@ where
 
 impl<Color> Kaolin<Color>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor + 'static,
+    Color: crate::style::KaolinColor + 'static,
 {
     /// Creates a new instance of Kaolin with the specified window dimensions and text measurement function.
     pub fn new(

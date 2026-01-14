@@ -16,7 +16,7 @@ use crate::{
 
 pub struct KaolinScope<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     flex: FlexBox<'frame, Color, CustomData>,
     measure_text: MeasureTextFnRef<Color>,
@@ -25,7 +25,7 @@ where
 #[allow(private_bounds)]
 impl<'frame, Color, CustomData: 'frame> KaolinScope<'frame, Color, CustomData>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor + 'static,
+    Color: crate::style::KaolinColor + 'static,
     TextElement<Color>: KaolinElement<'frame, Color, CustomData>,
 {
     /// Creates a new root scope, this is where the layout tree begins.

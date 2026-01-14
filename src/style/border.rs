@@ -4,7 +4,7 @@ use derive_setters::Setters;
 #[derive(Debug, Clone, Copy, PartialEq, Setters)]
 pub struct Border<Color>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     pub width: f32,
     pub color: Color,
@@ -12,7 +12,7 @@ where
 
 impl<Color> Default for Border<Color>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     fn default() -> Self {
         Border {
@@ -24,7 +24,7 @@ where
 
 impl<Color> Border<Color>
 where
-    Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    Color: crate::style::KaolinColor,
 {
     /// alias for `Border::default()`
     pub fn new() -> Self {

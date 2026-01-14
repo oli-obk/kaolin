@@ -31,7 +31,7 @@ pub trait KaolinColor: Default + Copy + PartialEq {
 #[derive(Clone, Copy, Setters)]
 pub struct FlexStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     /// Set the text color to be inherited by default by all child elements
     #[setters(strip_option)]
@@ -53,7 +53,7 @@ where
 
 impl<Color> Default for FlexStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     fn default() -> Self {
         FlexStyle {
@@ -70,7 +70,7 @@ where
 
 impl<Color> FlexStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     /// alias for `FlexStyle::default()`
     pub fn new() -> Self {
@@ -96,7 +96,7 @@ where
 #[derive(Debug, Clone, Copy, PartialEq, Setters)]
 pub struct TextStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     /// The ID of the font to use for the text element. Intepretation depends on the renderer.
     pub font_id: u32,
@@ -109,7 +109,7 @@ where
 
 impl<Color> Default for TextStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     fn default() -> Self {
         TextStyle {
@@ -122,7 +122,7 @@ where
 
 impl<Color> TextStyle<Color>
 where
-    Color: Default + Copy + PartialEq + KaolinColor,
+    Color: KaolinColor,
 {
     /// alias for `TextStyle::default()`
     pub fn new() -> Self {
