@@ -7,6 +7,7 @@ use crate::{
         KaolinNode, KaolinNodes,
         traits::{KaolinContainerElement, KaolinElement},
     },
+    renderers::KaolinRenderer,
     style::{
         FlexStyle,
         layout::{Alignment, Direction, Justification},
@@ -14,14 +15,14 @@ use crate::{
     },
 };
 
-pub(crate) struct FlexBox<'frame, Color, CustomData> {
-    style: FlexStyle<Color>,
-    pub(crate) children: KaolinNodes<'frame, Color, CustomData>,
-    pub(crate) inherited_color: Option<Color>,
+pub(crate) struct FlexBox<'frame, R: KaolinRenderer + 'frame> {
+    style: FlexStyle<R::Color>,
+    pub(crate) children: KaolinNodes<'frame, R::Color, R::CustomData<'frame>>,
+    pub(crate) inherited_color: Option<R::Color>,
 }
 
-impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData> {
-    pub fn new(style: FlexStyle<Color>) -> Self {
+impl<'frame, R: KaolinRenderer> FlexBox<'frame, R> {
+    pub fn new(style: FlexStyle<R::Color>) -> Self {
         FlexBox {
             style,
             children: KaolinNodes::new(),
@@ -264,12 +265,10 @@ impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData> {
     }
 }
 
-impl<'frame, Color, CustomData> KaolinElement<'frame, Color, CustomData>
-    for FlexBox<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
+impl<'frame, R: KaolinRenderer> KaolinElement<'frame, R::Color, R::CustomData<'frame>>
+    for FlexBox<'frame, R>
 {
-    fn inherit_color(&mut self, inherited_color: Color) {
+    fn inherit_color(&mut self, inherited_color: R::Color) {
         self.inherited_color = Some(self.style.color.unwrap_or(inherited_color));
     }
 
@@ -301,7 +300,7 @@ where
         &self,
         offsets: (f64, f64),
         size: (f64, f64),
-    ) -> Box<dyn Iterator<Item = RenderCommand<Color, CustomData>> + '_> {
+    ) -> Box<dyn Iterator<Item = RenderCommand<R::Color, R::CustomData<'frame>>> + '_> {
         let self_command = RenderCommand::DrawRectangle {
             id: "".to_string(),
             x: offsets.0,
@@ -311,7 +310,7 @@ where
             color: self
                 .style
                 .background_color
-                .unwrap_or_else(Color::default_background_color),
+                .unwrap_or(R::default_background_color()),
             corner_radius: self.style.corner_radius,
             border: self.style.border,
         };
@@ -320,17 +319,15 @@ where
 
     fn as_container(
         &mut self,
-    ) -> Option<&mut dyn KaolinContainerElement<'frame, Color, CustomData>> {
+    ) -> Option<&mut dyn KaolinContainerElement<'frame, R::Color, R::CustomData<'frame>>> {
         Some(self)
     }
 }
 
-impl<'frame, Color, CustomData> KaolinContainerElement<'frame, Color, CustomData>
-    for FlexBox<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
+impl<'frame, R: KaolinRenderer> KaolinContainerElement<'frame, R::Color, R::CustomData<'frame>>
+    for FlexBox<'frame, R>
 {
-    fn add_child(&mut self, child: KaolinNode<'frame, Color, CustomData>) {
+    fn add_child(&mut self, child: KaolinNode<'frame, R::Color, R::CustomData<'frame>>) {
         self.children.push(child);
     }
 

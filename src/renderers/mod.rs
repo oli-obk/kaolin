@@ -2,12 +2,24 @@
 //! the things that get the commands and draw stuff on the screen.
 
 use crate::kaolin::scope::KaolinScope;
+use core::fmt::Debug;
 
 /// ### Renderer Trait
 /// A renderer is responsible for taking a layout tree defined using Kaolin,
 /// and converting it into actual drawing commands for a specific graphics backend.
 /// This trait defines the interface that all renderers must implement.
-pub trait KaolinRenderer<Color> {
+pub trait KaolinRenderer: Sized {
+    type Color: Debug + Default + PartialEq + Copy;
+
+    /// default color for things like text and borders.
+    fn default_foreground_color() -> Self::Color {
+        Self::Color::default()
+    }
+    /// default color for background for flex containers.
+    fn default_background_color() -> Self::Color {
+        Self::Color::default()
+    }
+
     type CustomData<'a>
     where
         Self: 'a;
@@ -18,9 +30,7 @@ pub trait KaolinRenderer<Color> {
     /// the commands via [`kaolin::commands::RenderCommands::new`].
     fn draw<'frame>(
         &mut self,
-        draw_fn: impl FnOnce(
-            KaolinScope<'frame, Color, Self::CustomData<'frame>>,
-        ) -> KaolinScope<'frame, Color, Self::CustomData<'frame>>,
+        draw_fn: impl FnOnce(KaolinScope<'frame, Self>) -> KaolinScope<'frame, Self>,
     ) where
         Self: 'frame;
 }

@@ -24,7 +24,9 @@ use alloc::rc::{Rc, Weak};
 use crate::{
     commands::RenderCommands,
     elements::flexbox::FlexBox,
-    fixed, sizing,
+    fixed,
+    renderers::KaolinRenderer,
+    sizing,
     style::{FlexStyle, TextStyle},
 };
 
@@ -39,10 +41,7 @@ pub struct Kaolin<Color> {
     measure_text: Rc<MeasureTextFnStatic<Color>>,
 }
 
-impl<Color> Kaolin<Color>
-where
-    Color: crate::style::KaolinColor + 'static,
-{
+impl<Color> Kaolin<Color> {
     /// Creates a new instance of Kaolin with the specified window dimensions and text measurement function.
     pub fn new(
         window_dimensions: (i32, i32),
@@ -57,18 +56,16 @@ where
         }
     }
 
-    pub fn draw<'frame, CustomData: 'frame>(
+    pub fn draw<'frame, R: KaolinRenderer<Color = Color> + 'frame>(
         &self,
-        drawing_fn: impl FnOnce(
-            scope::KaolinScope<'frame, Color, CustomData>,
-        ) -> scope::KaolinScope<'frame, Color, CustomData>,
-    ) -> RenderCommands<Color, CustomData> {
-        let flex = FlexBox::<Color, CustomData>::new(FlexStyle::default().sizing(sizing! {
+        drawing_fn: impl FnOnce(scope::KaolinScope<'frame, R>) -> scope::KaolinScope<'frame, R>,
+    ) -> RenderCommands<'frame, R> {
+        let flex = FlexBox::<R>::new(FlexStyle::default().sizing(sizing! {
             width: fixed!(self.width),
             height: fixed!(self.height),
         }));
         let measure_text_weak: MeasureTextFnRef<Color> = Rc::downgrade(&self.measure_text);
-        let mut scope = scope::KaolinScope::<_, CustomData>::new(flex, measure_text_weak);
+        let mut scope = scope::KaolinScope::<R>::new(flex, measure_text_weak);
         scope = drawing_fn(scope);
 
         let mut flex = scope.conclude();

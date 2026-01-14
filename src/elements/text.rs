@@ -10,6 +10,7 @@ use crate::{
     commands::RenderCommand,
     elements::traits::{KaolinContainerElement, KaolinElement},
     kaolin::MeasureTextFnRef,
+    renderers::KaolinRenderer,
     style::{
         TextStyle,
         sizing::{PreferredSize, SizingDimensions},
@@ -17,19 +18,19 @@ use crate::{
 };
 
 /// Represents a text element in the UI.
-pub(crate) struct TextElement<Color> {
+pub(crate) struct TextElement<R: KaolinRenderer> {
     content: String,
-    style: TextStyle<Color>,
+    style: TextStyle<R::Color>,
     lines: Vec<(usize, usize)>, // (start, end) indices of lines in content
-    measure_text: MeasureTextFnRef<Color>,
-    inherited_color: Option<Color>, // measure text function
+    measure_text: MeasureTextFnRef<R::Color>,
+    inherited_color: Option<R::Color>, // measure text function
 }
 
-impl<Color> TextElement<Color> {
+impl<R: KaolinRenderer> TextElement<R> {
     pub fn new(
         content: &str,
-        style: TextStyle<Color>,
-        measure_text: MeasureTextFnRef<Color>,
+        style: TextStyle<R::Color>,
+        measure_text: MeasureTextFnRef<R::Color>,
     ) -> Self {
         let lines = Vec::new();
         TextElement {
@@ -151,9 +152,8 @@ impl<Color> TextElement<Color> {
     }
 }
 
-impl<'frame, Color, CustomData> KaolinElement<'frame, Color, CustomData> for TextElement<Color>
-where
-    Color: crate::style::KaolinColor,
+impl<'frame, R: KaolinRenderer> KaolinElement<'frame, R::Color, R::CustomData<'frame>>
+    for TextElement<R>
 {
     fn get_sizing_dimensions(&self) -> (SizingDimensions, SizingDimensions) {
         let (pref_width, pref_height) = self.get_preferred_size();
@@ -174,7 +174,7 @@ where
         &self,
         offsets: (f64, f64),
         _size: (f64, f64),
-    ) -> Box<dyn Iterator<Item = RenderCommand<Color, CustomData>> + '_> {
+    ) -> Box<dyn Iterator<Item = RenderCommand<R::Color, R::CustomData<'frame>>> + '_> {
         let mut current_y = offsets.1;
         Box::new(self.lines.iter().filter_map(move |line_indices| {
             let (start, end) = *line_indices;
@@ -196,7 +196,7 @@ where
                     .style
                     .color
                     .or(self.inherited_color)
-                    .unwrap_or_else(Color::default_foreground_color),
+                    .unwrap_or(R::default_foreground_color()),
             })
         }))
     }
@@ -217,13 +217,13 @@ where
         self.wrap_text(final_width)
     }
 
-    fn inherit_color(&mut self, inherited_color: Color) {
+    fn inherit_color(&mut self, inherited_color: R::Color) {
         self.inherited_color = Some(inherited_color);
     }
 
     fn as_container(
         &mut self,
-    ) -> Option<&mut dyn KaolinContainerElement<'frame, Color, CustomData>> {
+    ) -> Option<&mut dyn KaolinContainerElement<'frame, R::Color, R::CustomData<'frame>>> {
         None
     }
 }

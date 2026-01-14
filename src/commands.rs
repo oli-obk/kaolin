@@ -4,7 +4,7 @@
 
 use alloc::{collections::VecDeque, string::String};
 
-use crate::{elements::flexbox::FlexBox, style::border};
+use crate::{elements::flexbox::FlexBox, renderers::KaolinRenderer, style::border};
 
 /// Placeholder for when [RenderCommand::Custom] isn't used.
 pub enum Nothing {}
@@ -134,13 +134,13 @@ impl<Color: PartialEq, CustomData> PartialEq for RenderCommand<Color, CustomData
 ///
 /// This struct implements an iterator of the render commands, which should be processed in order.
 #[derive(Debug, Clone, PartialEq)]
-pub struct RenderCommands<Color, CustomData> {
-    commands: VecDeque<RenderCommand<Color, CustomData>>,
+pub struct RenderCommands<'a, R: KaolinRenderer + 'a> {
+    commands: VecDeque<RenderCommand<R::Color, R::CustomData<'a>>>,
 }
 
-impl<Color, CustomData> RenderCommands<Color, CustomData> {
+impl<'a, R: KaolinRenderer> RenderCommands<'a, R> {
     /// Creates a new set of render commands from a root layout.
-    pub(crate) fn new(root: FlexBox<Color, CustomData>) -> Self {
+    pub(crate) fn new(root: FlexBox<'a, R>) -> Self {
         let children = root.children;
         RenderCommands {
             commands: children.render_nodes().collect::<VecDeque<_>>(),
@@ -156,8 +156,8 @@ impl<Color, CustomData> RenderCommands<Color, CustomData> {
     }
 }
 
-impl<Color, CustomData> Iterator for RenderCommands<Color, CustomData> {
-    type Item = RenderCommand<Color, CustomData>;
+impl<'a, R: KaolinRenderer> Iterator for RenderCommands<'a, R> {
+    type Item = RenderCommand<R::Color, R::CustomData<'a>>;
 
     fn next(&mut self) -> Option<Self::Item> {
         self.commands.pop_front()

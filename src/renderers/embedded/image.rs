@@ -7,11 +7,7 @@ use embedded_graphics::{
 };
 use typed_floats::tf64::PositiveFinite;
 
-use crate::{
-    commands::RenderCommand,
-    elements::KaolinElement,
-    style::{KaolinColor, sizing},
-};
+use crate::{commands::RenderCommand, elements::KaolinElement, style::sizing};
 
 /// Implementation of KaolinElement for embedded-graphics Image
 ///
@@ -19,8 +15,8 @@ use crate::{
 /// See [`KaolinScope::with_element`] for more details.
 impl<'frame, Color, I> KaolinElement<'frame, Color, Image<'frame, I>> for Image<'frame, I>
 where
-    Color: PixelColor + KaolinColor + From<<Color as PixelColor>::Raw> + 'static,
-    I: ImageDrawable<Color = Color> + Clone + 'frame,
+    Color: PixelColor + core::fmt::Debug + Default + 'static,
+    I: ImageDrawable<Color = Color> + Clone + Send + Sync + PartialEq,
 {
     fn get_sizing_dimensions(
         &self,

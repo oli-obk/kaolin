@@ -14,19 +14,6 @@ use crate::style::layout::Layout;
 use crate::style::padding::Padding;
 use crate::style::sizing::BoxSizing;
 
-/// Trait for defining colors in the Kaolin UI framework.
-/// This color should be tied to the renderer.
-pub trait KaolinColor: Default + Copy + PartialEq {
-    /// default color for things like text and borders.
-    fn default_foreground_color() -> Self {
-        Self::default()
-    }
-    /// default color for background for flex containers.
-    fn default_background_color() -> Self {
-        Self::default()
-    }
-}
-
 /// Style for a flex container
 #[derive(Clone, Copy, Setters)]
 pub struct FlexStyle<Color> {

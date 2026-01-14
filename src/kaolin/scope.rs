@@ -7,6 +7,7 @@ use crate::{
     },
     grow,
     kaolin::MeasureTextFnRef,
+    renderers::KaolinRenderer,
     sizing,
     style::{
         FlexStyle, TextStyle,
@@ -14,26 +15,22 @@ use crate::{
     },
 };
 
-pub struct KaolinScope<'frame, Color, CustomData> {
-    flex: FlexBox<'frame, Color, CustomData>,
-    measure_text: MeasureTextFnRef<Color>,
+pub struct KaolinScope<'frame, R: KaolinRenderer> {
+    flex: FlexBox<'frame, R>,
+    measure_text: MeasureTextFnRef<R::Color>,
 }
 
 #[allow(private_bounds)]
-impl<'frame, Color, CustomData: 'frame> KaolinScope<'frame, Color, CustomData>
+impl<'frame, R: KaolinRenderer + 'frame> KaolinScope<'frame, R>
 where
-    Color: crate::style::KaolinColor + 'frame,
-    TextElement<Color>: KaolinElement<'frame, Color, CustomData>,
+    TextElement<R>: KaolinElement<'frame, R::Color, R::CustomData<'frame>>,
 {
     /// Creates a new root scope, this is where the layout tree begins.
     /// ### This should not be used externally, if you are looking for a way to create a new child element with its own scope, see [KaolinScope::with].
     ///
     /// A new scope is also created for each child flex container, iteratively
     /// allowing for nested layouts.
-    pub(super) fn new(
-        flex: FlexBox<'frame, Color, CustomData>,
-        measure_text: MeasureTextFnRef<Color>,
-    ) -> Self {
+    pub(super) fn new(flex: FlexBox<'frame, R>, measure_text: MeasureTextFnRef<R::Color>) -> Self {
         KaolinScope { flex, measure_text }
     }
 
@@ -41,7 +38,7 @@ where
     /// This function is called internally when the component tree definition is
     /// completed, allowing the root element to access the finalized layout, consuming
     /// the scope in the process.
-    pub(super) fn conclude(self) -> FlexBox<'frame, Color, CustomData> {
+    pub(super) fn conclude(self) -> FlexBox<'frame, R> {
         self.flex
     }
 
@@ -63,16 +60,14 @@ where
     /// ```
     pub fn styled(
         mut self,
-        style: FlexStyle<Color>,
-        contents: impl FnOnce(
-            KaolinScope<'frame, Color, CustomData>,
-        ) -> KaolinScope<'frame, Color, CustomData>,
+        style: FlexStyle<R::Color>,
+        contents: impl FnOnce(KaolinScope<'frame, R>) -> KaolinScope<'frame, R>,
     ) -> Self {
         let mut child_flex = FlexBox::new(style);
         let color = style
             .color
             .or(self.flex.inherited_color)
-            .unwrap_or(Color::default_foreground_color());
+            .unwrap_or_else(R::default_foreground_color);
         child_flex.inherit_color(color);
         let child_scope = KaolinScope::new(child_flex, self.measure_text.clone());
         let modified_scope = contents(child_scope);
@@ -83,9 +78,7 @@ where
 
     pub fn centered(
         self,
-        contents: impl FnOnce(
-            KaolinScope<'frame, Color, CustomData>,
-        ) -> KaolinScope<'frame, Color, CustomData>,
+        contents: impl FnOnce(KaolinScope<'frame, R>) -> KaolinScope<'frame, R>,
     ) -> Self {
         let style = FlexStyle::new()
             .layout(
@@ -109,12 +102,12 @@ where
     /// ```ignore
     /// k.text("Hello, world!", TextStyle::new()) // new text element inside the flex container
     /// ```
-    pub fn text(mut self, content: &str, style: TextStyle<Color>) -> Self {
+    pub fn text(mut self, content: &str, style: TextStyle<R::Color>) -> Self {
         let mut text_element = TextElement::new(content, style, self.measure_text.clone());
         let color = self
             .flex
             .inherited_color
-            .unwrap_or(Color::default_foreground_color());
+            .unwrap_or_else(R::default_foreground_color);
         text_element.inherit_color(color);
 
         self.flex.add_child(KaolinNode::new(text_element, None));
@@ -128,7 +121,9 @@ where
     ///
     /// See [`KaolinElement`] for more details on how to create your own elements,
     /// and [`kaolin::renderers::embedded::image::Image`] for an example implementation.
-    pub fn with_element<Element: KaolinElement<'frame, Color, CustomData> + Copy + 'frame>(
+    pub fn with_element<
+        Element: KaolinElement<'frame, R::Color, R::CustomData<'frame>> + Copy + 'frame,
+    >(
         mut self,
         element: &'frame Element,
     ) -> Self {

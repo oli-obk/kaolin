@@ -1,4 +1,4 @@
-use kaolin::style::{KaolinColor, TextStyle};
+use kaolin::{renderers::KaolinRenderer, style::TextStyle};
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum TestColor {
@@ -9,13 +9,29 @@ pub enum TestColor {
     Red,
 }
 
-impl KaolinColor for TestColor {
-    fn default_foreground_color() -> Self {
+pub struct TestRenderer;
+
+impl KaolinRenderer for TestRenderer {
+    type Color = TestColor;
+    fn default_foreground_color() -> TestColor {
         TestColor::Black
     }
 
-    fn default_background_color() -> Self {
+    fn default_background_color() -> TestColor {
         TestColor::Transparent
+    }
+
+    type CustomData<'a> = ();
+
+    fn draw<'frame>(
+        &mut self,
+        _draw_fn: impl FnOnce(
+            kaolin::kaolin::scope::KaolinScope<'frame, Self>,
+        ) -> kaolin::kaolin::scope::KaolinScope<'frame, Self>,
+    ) where
+        Self: 'frame,
+    {
+        todo!()
     }
 }
 

@@ -6,7 +6,6 @@ use crate::{
     commands::RenderCommand,
     kaolin::{Kaolin, scope::KaolinScope},
     renderers::KaolinRenderer,
-    style::KaolinColor,
 };
 use embedded_graphics::{
     image::Image,
@@ -18,19 +17,20 @@ use u8g2_fonts::{
     types::{FontColor, RenderedDimensions, VerticalPosition},
 };
 
-impl<C: PixelColor + Default> KaolinColor for C {}
-
 /// A renderer that uses the embedded-graphics library to draw UI elements.
 /// This renderer supports any color type that implements the `PixelColor` trait from embedded-graphics.
 /// It also requires at least one font to be provided for text rendering, for now using [`u8g2_fonts`].
-pub struct EmbeddedRenderer<Color> {
+pub struct EmbeddedRenderer<Color>
+where
+    Color: PixelColor + 'static,
+{
     fonts: &'static [FontRenderer],
     kaolin: Kaolin<Color>,
 }
 
 impl<Color> EmbeddedRenderer<Color>
 where
-    Color: PixelColor + KaolinColor + 'static,
+    Color: PixelColor + 'static,
 {
     pub fn new(fonts: &'static [FontRenderer], bounding_box: Rectangle) -> Self {
         let kaolin = Kaolin::new(
@@ -79,28 +79,27 @@ where
 pub struct EmbeddedRendererFrame<'frame, D, C, I>
 where
     D: DrawTarget<Color = C>,
-    C: PixelColor + KaolinColor + 'static,
+    C: PixelColor + 'static,
 {
     renderer: &'frame EmbeddedRenderer<C>,
     target: Option<&'frame mut D>,
     _image: PhantomData<*const I>,
 }
 
-impl<'a, D, C, I: 'a> KaolinRenderer<C> for EmbeddedRendererFrame<'a, D, C, I>
+impl<'a, D, C, I: 'a> KaolinRenderer for EmbeddedRendererFrame<'a, D, C, I>
 where
     D: DrawTarget<Color = C>,
-    C: PixelColor + KaolinColor + 'static,
+    C: PixelColor + core::fmt::Debug + Default + 'static,
     I: ImageDrawable<Color = C> + Clone + Send + Sync + PartialEq,
 {
+    type Color = C;
     type CustomData<'b>
         = Image<'b, I>
     where
         Self: 'b;
     fn draw<'frame>(
         &mut self,
-        draw_fn: impl FnOnce(
-            KaolinScope<'frame, C, Image<'frame, I>>,
-        ) -> KaolinScope<'frame, C, Image<'frame, I>>,
+        draw_fn: impl FnOnce(KaolinScope<'frame, Self>) -> KaolinScope<'frame, Self>,
     ) where
         Self: 'frame,
     {
@@ -125,7 +124,9 @@ where
                     .into_styled(
                         PrimitiveStyleBuilder::new()
                             .fill_color(color)
-                            .stroke_color(border.color.unwrap_or_else(C::default_foreground_color))
+                            .stroke_color(
+                                border.color.unwrap_or_else(Self::default_foreground_color),
+                            )
                             .stroke_width(border.width as u32)
                             .stroke_alignment(
                                 embedded_graphics::primitives::StrokeAlignment::Inside,
