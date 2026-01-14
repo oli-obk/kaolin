@@ -19,10 +19,7 @@
 //! > -- Grow height \
 //! > -- Position and align all elements
 
-use alloc::{
-    boxed::Box,
-    rc::{Rc, Weak},
-};
+use alloc::rc::{Rc, Weak};
 
 use crate::{
     commands::RenderCommands,
@@ -33,7 +30,7 @@ use crate::{
 
 pub mod scope;
 
-pub type MeasureTextFnStatic<Color> = Box<dyn Fn(&str, &TextStyle<Color>) -> (f64, f64)>;
+pub type MeasureTextFnStatic<Color> = dyn Fn(&str, &TextStyle<Color>) -> (f64, f64);
 pub(crate) type MeasureTextFnRef<Color> = Weak<MeasureTextFnStatic<Color>>;
 
 pub struct Kaolin<Color> {
@@ -52,7 +49,7 @@ where
         measure_text: impl Fn(&str, &TextStyle<Color>) -> (f64, f64) + 'static,
     ) -> Self {
         let (width, height) = window_dimensions;
-        let measure_text: Rc<MeasureTextFnStatic<Color>> = Rc::new(Box::new(measure_text));
+        let measure_text: Rc<MeasureTextFnStatic<Color>> = Rc::new(measure_text);
         Kaolin {
             width: width as f64,
             height: height as f64,
