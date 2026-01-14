@@ -1,5 +1,7 @@
 pub mod image;
 
+use core::marker::PhantomData;
+
 use crate::{
     commands::RenderCommand,
     kaolin::{Kaolin, scope::KaolinScope},
@@ -62,42 +64,49 @@ where
     /// This returns an intermediate structure that
     /// holds a mutable reference to the target, and implements [`KaolinRenderer`],
     /// onto which `draw` can be called.
-    pub fn onto<'frame, D>(
+    pub fn onto<'frame, D, I>(
         &'frame self,
         target: &'frame mut D,
-    ) -> EmbeddedRendererFrame<'frame, D, Color>
+    ) -> EmbeddedRendererFrame<'frame, D, Color, I>
     where
         D: DrawTarget<Color = Color>,
     {
         EmbeddedRendererFrame {
             renderer: self,
             target: Some(target),
+            _image: PhantomData,
         }
     }
 }
 
-pub struct EmbeddedRendererFrame<'frame, D, C>
+pub struct EmbeddedRendererFrame<'frame, D, C, I>
 where
     D: DrawTarget<Color = C>,
     C: PixelColor + KaolinColor + 'static,
 {
     renderer: &'frame EmbeddedRenderer<C>,
     target: Option<&'frame mut D>,
+    _image: PhantomData<*const I>,
 }
 
-impl<'frame, D, C, I> KaolinRenderer<'frame, C, Image<'frame, I>>
-    for EmbeddedRendererFrame<'frame, D, C>
+impl<'a, D, C, I: 'a> KaolinRenderer<C> for EmbeddedRendererFrame<'a, D, C, I>
 where
     D: DrawTarget<Color = C>,
     C: PixelColor + KaolinColor + 'static,
     I: ImageDrawable<Color = C> + Clone + Send + Sync + PartialEq,
 {
-    fn draw(
+    type CustomData<'b>
+        = Image<'b, I>
+    where
+        Self: 'b;
+    fn draw<'frame>(
         &mut self,
         draw_fn: impl FnOnce(
             KaolinScope<'frame, C, Image<'frame, I>>,
         ) -> KaolinScope<'frame, C, Image<'frame, I>>,
-    ) {
+    ) where
+        Self: 'frame,
+    {
         let target = self.target.take().unwrap();
         let commands = self.renderer.kaolin.draw(draw_fn);
         // println!("Drawing {:?} commands", commands);

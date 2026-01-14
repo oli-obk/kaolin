@@ -7,21 +7,25 @@ use crate::kaolin::scope::KaolinScope;
 /// A renderer is responsible for taking a layout tree defined using Kaolin,
 /// and converting it into actual drawing commands for a specific graphics backend.
 /// This trait defines the interface that all renderers must implement.
-pub trait KaolinRenderer<'frame, Color, CustomData>
+pub trait KaolinRenderer<Color>
 where
     Color: crate::style::KaolinColor,
 {
+    type CustomData<'a>
+    where
+        Self: 'a;
     /// Draw the layout defined in the provided closure onto the target.
     /// The closure receives a `KaolinScope` which can be used to define the layout
     /// and add elements to it.
     /// The renderer should take the returned scope and conclude it, generating
     /// the commands via [`kaolin::commands::RenderCommands::new`].
-    fn draw(
+    fn draw<'frame>(
         &mut self,
         draw_fn: impl FnOnce(
-            KaolinScope<'frame, Color, CustomData>,
-        ) -> KaolinScope<'frame, Color, CustomData>,
-    );
+            KaolinScope<'frame, Color, Self::CustomData<'frame>>,
+        ) -> KaolinScope<'frame, Color, Self::CustomData<'frame>>,
+    ) where
+        Self: 'frame;
 }
 
 #[cfg(feature = "raylib")]
