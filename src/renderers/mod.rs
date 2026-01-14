@@ -7,10 +7,7 @@ use crate::kaolin::scope::KaolinScope;
 /// A renderer is responsible for taking a layout tree defined using Kaolin,
 /// and converting it into actual drawing commands for a specific graphics backend.
 /// This trait defines the interface that all renderers must implement.
-pub trait KaolinRenderer<Color>
-where
-    Color: crate::style::KaolinColor,
-{
+pub trait KaolinRenderer<Color> {
     type CustomData<'a>
     where
         Self: 'a;

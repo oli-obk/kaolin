@@ -15,10 +15,7 @@ use crate::style::sizing::SizingDimensions;
 /// although that data will need to be consistent across all elements for a specific renderer.
 ///
 /// For elements that can contain other elements, also implement the [`KaolinContainerElement`] trait.
-pub trait KaolinElement<'frame, Color, CustomData = Nothing>
-where
-    Color: crate::style::KaolinColor,
-{
+pub trait KaolinElement<'frame, Color, CustomData = Nothing> {
     /// This function gets called to initialize a [`KaolinNode`] with the element's sizing information.
     /// See [`SizingDimensions`] for more details.
     ///
@@ -113,8 +110,6 @@ where
 /// ```
 pub trait KaolinContainerElement<'frame, Color, CustomData>:
     KaolinElement<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
 {
     /// Adds a child node to the container.
     #[allow(private_interfaces)]

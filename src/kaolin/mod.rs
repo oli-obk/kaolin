@@ -36,10 +36,7 @@ pub mod scope;
 pub type MeasureTextFnStatic<Color> = Box<dyn Fn(&str, &TextStyle<Color>) -> (f64, f64)>;
 pub(crate) type MeasureTextFnRef<Color> = Weak<MeasureTextFnStatic<Color>>;
 
-pub struct Kaolin<Color>
-where
-    Color: crate::style::KaolinColor,
-{
+pub struct Kaolin<Color> {
     width: f64,
     height: f64,
     measure_text: Rc<MeasureTextFnStatic<Color>>,

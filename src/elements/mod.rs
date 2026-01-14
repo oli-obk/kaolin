@@ -19,10 +19,7 @@ use crate::{
 };
 
 /// A node in the layout tree
-pub(crate) struct KaolinNode<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+pub(crate) struct KaolinNode<'frame, Color, CustomData> {
     #[allow(dead_code)]
     id: String,
     growable_width: bool,
@@ -36,10 +33,7 @@ where
     y: f64,
 }
 
-impl<'frame, Color, CustomData> KaolinNode<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<'frame, Color, CustomData> KaolinNode<'frame, Color, CustomData> {
     pub(crate) fn new(
         element: impl KaolinElement<'frame, Color, CustomData> + 'frame,
         id: Option<String>,
@@ -142,17 +136,11 @@ where
 }
 
 /// A collection of sibling nodes in the layout tree, with methods to manipulate them as a group.
-pub(crate) struct KaolinNodes<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+pub(crate) struct KaolinNodes<'frame, Color, CustomData> {
     pub(crate) nodes: Vec<KaolinNode<'frame, Color, CustomData>>,
 }
 
-impl<'frame, Color, CustomData> KaolinNodes<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<'frame, Color, CustomData> KaolinNodes<'frame, Color, CustomData> {
     fn new() -> Self {
         KaolinNodes { nodes: Vec::new() }
     }

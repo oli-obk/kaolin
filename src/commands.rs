@@ -11,10 +11,7 @@ pub enum Nothing {}
 
 /// A single rendering command.
 #[derive(Debug, Clone)]
-pub enum RenderCommand<Color, CustomData = Nothing>
-where
-    Color: crate::style::KaolinColor,
-{
+pub enum RenderCommand<Color, CustomData = Nothing> {
     /// Draws a rectangle on the screen.
     DrawRectangle {
         id: String,
@@ -73,10 +70,7 @@ where
     },
 }
 
-impl<Color, CustomData> PartialEq for RenderCommand<Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<Color: PartialEq, CustomData> PartialEq for RenderCommand<Color, CustomData> {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
             (
@@ -140,17 +134,11 @@ where
 ///
 /// This struct implements an iterator of the render commands, which should be processed in order.
 #[derive(Debug, Clone, PartialEq)]
-pub struct RenderCommands<Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+pub struct RenderCommands<Color, CustomData> {
     commands: VecDeque<RenderCommand<Color, CustomData>>,
 }
 
-impl<Color, CustomData> RenderCommands<Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<Color, CustomData> RenderCommands<Color, CustomData> {
     /// Creates a new set of render commands from a root layout.
     pub(crate) fn new(root: FlexBox<Color, CustomData>) -> Self {
         let children = root.children;
@@ -168,10 +156,7 @@ where
     }
 }
 
-impl<Color, CustomData> Iterator for RenderCommands<Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<Color, CustomData> Iterator for RenderCommands<Color, CustomData> {
     type Item = RenderCommand<Color, CustomData>;
 
     fn next(&mut self) -> Option<Self::Item> {

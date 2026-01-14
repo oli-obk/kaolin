@@ -17,10 +17,7 @@ use crate::{
 };
 
 /// Represents a text element in the UI.
-pub(crate) struct TextElement<Color>
-where
-    Color: crate::style::KaolinColor,
-{
+pub(crate) struct TextElement<Color> {
     content: String,
     style: TextStyle<Color>,
     lines: Vec<(usize, usize)>, // (start, end) indices of lines in content
@@ -28,10 +25,7 @@ where
     inherited_color: Option<Color>, // measure text function
 }
 
-impl<Color> TextElement<Color>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<Color> TextElement<Color> {
     pub fn new(
         content: &str,
         style: TextStyle<Color>,
@@ -202,7 +196,7 @@ where
                     .style
                     .color
                     .or(self.inherited_color)
-                    .unwrap_or(Color::default_foreground_color()),
+                    .unwrap_or_else(Color::default_foreground_color),
             })
         }))
     }

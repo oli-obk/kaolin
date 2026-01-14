@@ -14,19 +14,13 @@ use crate::{
     },
 };
 
-pub(crate) struct FlexBox<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+pub(crate) struct FlexBox<'frame, Color, CustomData> {
     style: FlexStyle<Color>,
     pub(crate) children: KaolinNodes<'frame, Color, CustomData>,
     pub(crate) inherited_color: Option<Color>,
 }
 
-impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData>
-where
-    Color: crate::style::KaolinColor,
-{
+impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData> {
     pub fn new(style: FlexStyle<Color>) -> Self {
         FlexBox {
             style,
@@ -317,7 +311,7 @@ where
             color: self
                 .style
                 .background_color
-                .unwrap_or(Color::default_background_color()),
+                .unwrap_or_else(Color::default_background_color),
             corner_radius: self.style.corner_radius,
             border: self.style.border,
         };

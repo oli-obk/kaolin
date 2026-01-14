@@ -23,10 +23,7 @@ impl<C: PixelColor + Default> KaolinColor for C {}
 /// A renderer that uses the embedded-graphics library to draw UI elements.
 /// This renderer supports any color type that implements the `PixelColor` trait from embedded-graphics.
 /// It also requires at least one font to be provided for text rendering, for now using [`u8g2_fonts`].
-pub struct EmbeddedRenderer<Color>
-where
-    Color: PixelColor + KaolinColor + 'static,
-{
+pub struct EmbeddedRenderer<Color> {
     fonts: &'static [FontRenderer],
     kaolin: Kaolin<Color>,
 }
@@ -128,7 +125,7 @@ where
                     .into_styled(
                         PrimitiveStyleBuilder::new()
                             .fill_color(color)
-                            .stroke_color(border.color)
+                            .stroke_color(border.color.unwrap_or_else(C::default_foreground_color))
                             .stroke_width(border.width as u32)
                             .stroke_alignment(
                                 embedded_graphics::primitives::StrokeAlignment::Inside,

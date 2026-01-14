@@ -24,7 +24,7 @@ fn basic_border_rendering() {
     match cmd {
         kaolin::commands::RenderCommand::DrawRectangle { border, .. } => {
             assert_eq!(border.width, 5.0);
-            assert_eq!(border.color, TestColor::Red);
+            assert_eq!(border.color, Some(TestColor::Red));
         }
         _ => panic!("Expected DrawRectangle command"),
     }
@@ -107,7 +107,7 @@ fn combined_styling_properties() {
             assert_eq!(width, 300.0);
             assert_eq!(height, 200.0);
             assert_eq!(border.width, 3.0);
-            assert_eq!(border.color, TestColor::Black);
+            assert_eq!(border.color, None);
         }
         _ => panic!("Expected DrawRectangle command"),
     }
