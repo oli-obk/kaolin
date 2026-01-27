@@ -63,7 +63,7 @@ where
         }
     }
 
-    pub fn draw<'frame, CustomData: 'frame>(
+    pub fn draw<'frame, CustomData: Default + Copy+ 'frame>(
         &self,
         drawing_fn: impl FnOnce(
             scope::KaolinScope<'frame, Color, CustomData>,

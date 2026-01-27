@@ -29,9 +29,10 @@ pub trait KaolinColor: Default + Copy + PartialEq {
 
 /// Style for a flex container
 #[derive(Clone, Copy, Setters)]
-pub struct FlexStyle<Color>
+pub struct FlexStyle<Color, CustomData>
 where
     Color: Default + Copy + PartialEq + KaolinColor,
+    CustomData: Default + Copy,
 {
     /// Set the text color to be inherited by default by all child elements
     #[setters(strip_option)]
@@ -49,11 +50,13 @@ where
     pub corner_radius: f32,
     /// The border configuration for the flex item
     pub border: border::Border<Color>,
+    pub custom: CustomData,
 }
 
-impl<Color> Default for FlexStyle<Color>
+impl<Color, CustomData> Default for FlexStyle<Color, CustomData>
 where
     Color: Default + Copy + PartialEq + KaolinColor,
+    CustomData: Default + Copy
 {
     fn default() -> Self {
         FlexStyle {
@@ -64,13 +67,15 @@ where
             padding: Padding::default(),
             corner_radius: 0.0,
             border: border::Border::default(),
+            custom: CustomData::default(),
         }
     }
 }
 
-impl<Color> FlexStyle<Color>
+impl<Color, CustomData> FlexStyle<Color, CustomData>
 where
     Color: Default + Copy + PartialEq + KaolinColor,
+    CustomData: Default+ Copy,
 {
     /// alias for `FlexStyle::default()`
     pub fn new() -> Self {

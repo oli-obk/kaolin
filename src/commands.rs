@@ -31,6 +31,8 @@ where
         corner_radius: f32,
         /// The border settings of the rectangle (width, color).
         border: border::Border<Color>,
+        /// Custom data passed to the styled node.
+        custom: CustomData,
     },
     /// Draws text on the screen.
     ///
@@ -149,6 +151,7 @@ where
 impl<Color, CustomData> RenderCommands<Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy
 {
     /// Creates a new set of render commands from a root layout.
     pub(crate) fn new(root: FlexBox<Color, CustomData>) -> Self {

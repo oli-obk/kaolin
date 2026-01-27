@@ -10,6 +10,7 @@ use crate::kaolin::scope::KaolinScope;
 pub trait KaolinRenderer<'frame, Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy
 {
     /// Draw the layout defined in the provided closure onto the target.
     /// The closure receives a `KaolinScope` which can be used to define the layout

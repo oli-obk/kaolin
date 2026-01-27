@@ -17,8 +17,9 @@ use crate::{
 pub(crate) struct FlexBox<'frame, Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy
 {
-    style: FlexStyle<Color>,
+    style: FlexStyle<Color, CustomData>,
     pub(crate) children: KaolinNodes<'frame, Color, CustomData>,
     pub(crate) inherited_color: Option<Color>,
 }
@@ -26,8 +27,9 @@ where
 impl<'frame, Color, CustomData> FlexBox<'frame, Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy
 {
-    pub fn new(style: FlexStyle<Color>) -> Self {
+    pub fn new(style: FlexStyle<Color, CustomData>) -> Self {
         FlexBox {
             style,
             children: KaolinNodes::new(),
@@ -274,6 +276,7 @@ impl<'frame, Color, CustomData> KaolinElement<'frame, Color, CustomData>
     for FlexBox<'frame, Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy,
 {
     fn inherit_color(&mut self, inherited_color: Color) {
         self.inherited_color = Some(self.style.color.unwrap_or(inherited_color));
@@ -320,6 +323,7 @@ where
                 .unwrap_or(Color::default_background_color()),
             corner_radius: self.style.corner_radius,
             border: self.style.border,
+            custom: self.style.custom,
         };
         Box::new(core::iter::once(self_command).chain(self.children.render_nodes()))
     }
@@ -335,6 +339,7 @@ impl<'frame, Color, CustomData> KaolinContainerElement<'frame, Color, CustomData
     for FlexBox<'frame, Color, CustomData>
 where
     Color: Default + Copy + PartialEq + crate::style::KaolinColor,
+    CustomData: Default + Copy
 {
     fn add_child(&mut self, child: KaolinNode<'frame, Color, CustomData>) {
         self.children.push(child);
